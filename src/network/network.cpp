@@ -736,7 +736,7 @@ public:
 	CommunityLoginManager() {}
 
 	void initiateLoginSequence() {
-    DeleteWindowByClass(WC_CC_TOKENLOGIN);
+    CloseWindowByClass(WC_CC_TOKENLOGIN);
     char uri[512];
     const char *np;
     std::string decoded;
@@ -895,13 +895,13 @@ public:
 
 	virtual void OnReceiveData( const char *data, size_t length) {
     size_t i = length;
-    IConsolePrintF(CC_INFO, "Size: %lu", i);
+    //IConsolePrintF(CC_INFO, "Size: %lu", i);
 
     if (data == 0) {
       std::cout << "*** RECEIVED ALL HTTP DATA ***" << std::endl;
       //_server_list_text += this->buf;
       this->inspectServerData();
-      DeleteWindowByClass(WC_SELECT_GAME);///restart the windows
+      CloseWindowByClass(WC_SELECT_GAME);///restart the windows
       extern void ShowSelectGameWindow();
       ShowSelectGameWindow();
       this->cursor = 0;
@@ -961,7 +961,7 @@ void UpdateCommunityFromNewConnection(const std::string &con)
 	size_t offset = ip.find_last_of(':');
 	ip = ip.substr(0, offset);
 
-	IConsolePrintF(CC_WHITE, "ip   %s", ip.c_str());
+	Debug(net, 2, "Connected to IP \"{}\"", ip);
 	if(ip == "176.9.26.206" ||
 	   ip == "23.92.218.75" ||
 	ip == "[2a01:4f8:150:24c5:77d::]" ||
@@ -974,7 +974,7 @@ void UpdateCommunityFromNewConnection(const std::string &con)
 			_settings_client.gui.community = 1;
 			GetCommunityServerListText();
 		}
-		IConsolePrintF(CC_WHITE, "joined n-ice (%i)", _settings_client.gui.community);
+		Debug(net, 2, "joined n-ice \"{}\"", _settings_client.gui.community);
 	}
 	else if(ip == "83.137.149.29" ||
 			ip == "95.97.242.6" ||
@@ -993,7 +993,7 @@ void UpdateCommunityFromNewConnection(const std::string &con)
 			_settings_client.gui.community = 2;
 			GetCommunityServerListText();
 		}
-		IConsolePrintF(CC_WHITE, "joined BTPro (%i)", _settings_client.gui.community);
+		Debug(net, 2, "joined BTpro \"{}\"", _settings_client.gui.community);
 	}
 	else { // Unknown Addres
 		_settings_client.gui.community = 0;

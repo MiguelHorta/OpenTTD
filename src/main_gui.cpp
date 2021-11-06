@@ -36,7 +36,7 @@
 #include "watch_gui_1.h"
 #include "industry.h"
 #include "town_map.h"
- 
+
 #include "station_gui.h"
 #include "station_base.h"
 #include "cargotype.h"
@@ -517,8 +517,7 @@ struct MainWindow : Window
               StringID str = STR_STATION_VIEW_TRANSPORTED_TOOLTIP;
               uint prm_count = 0;
               SetDParam(prm_count++, st->index);
-              for (int i = 0; i < _sorted_standard_cargo_specs_size; i++) {
-                const CargoSpec *cs = _sorted_cargo_specs[i];
+			  for (const CargoSpec *cs : _sorted_standard_cargo_specs) {
                 //const CargoSpec *cs = CargoSpec::Get(i);
                 if(cs == NULL) continue;
                 int cargoid = cs->Index();
@@ -530,7 +529,7 @@ struct MainWindow : Window
                   str++;
                   if (prm_count == 19) {
                     str++;
-                    i = _sorted_standard_cargo_specs_size;
+					break;
                   }
                 }
               }

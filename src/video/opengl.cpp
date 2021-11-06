@@ -595,11 +595,6 @@ const char *OpenGLBackend::Init(const Dimension &screen_res)
 	_glGetIntegerv(GL_MAX_TEXTURE_SIZE, &max_tex_size);
 	if (std::max(screen_res.width, screen_res.height) > (uint)max_tex_size) return "Max supported texture size is too small";
 
-	/* Check maximum texture size against screen resolution. */
-	GLint max_tex_size = 0;
-	_glGetIntegerv(GL_MAX_TEXTURE_SIZE, &max_tex_size);
-	if (std::max(screen_res.width, screen_res.height) > (uint)max_tex_size) return "Max supported texture size is too small";
-
 	/* Check available texture units. */
 	GLint max_tex_units = 0;
 	_glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &max_tex_units);

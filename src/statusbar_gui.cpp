@@ -195,7 +195,7 @@ struct StatusBarWindow : Window {
 
       case WID_S_USER:
         if(_settings_client.gui.community != 0){
-          SetDParamStr(0, (char*)_settings_client.network.community_user[_settings_client.gui.community-1]);
+          SetDParamStr(0, _settings_client.network.community_user[_settings_client.gui.community-1]);
           DrawString(r.left + WD_FRAMERECT_LEFT, r.right - WD_FRAMERECT_RIGHT, r.top + WD_FRAMERECT_TOP, STR_CC_WIKI_USER_PAGE, TC_FROMSTRING, SA_HOR_CENTER);
         }
 				break;
@@ -234,11 +234,11 @@ struct StatusBarWindow : Window {
     extern void OpenBrowser(const char *url);
 		switch (widget) {
 			case WID_S_MIDDLE: ShowLastNewsMessage(); break;
-			case WID_S_USER: 
+			case WID_S_USER:
         if(_settings_client.gui.community == 1) OpenBrowser("http://n-ice.org/openttd");
 				else if(_settings_client.gui.community == 2) OpenBrowser("https://openttd.btpro.nl");
 				break;
-			case WID_S_RULES: 
+			case WID_S_RULES:
 				if(_settings_client.gui.community == 1) OpenBrowser("https://wiki.x-base.info/OpenTTD/Rules");
 				else if(_settings_client.gui.community == 2) OpenBrowser("https://openttd.btpro.nl/wiki/index.php/Server_Rules");
 				break;

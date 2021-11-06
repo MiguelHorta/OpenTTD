@@ -910,7 +910,7 @@ static void DoRegularFunding(Town *t)
 
                YearMonthDay ymd;
                ConvertDateToYMD(_date, &ymd);
-               IConsolePrintF(TC_GREEN, "Funded buildings at %04d-%02d-%02d (%s)", ymd.year, ymd.month + 1, ymd.day, t->GetCachedName());
+			   IConsolePrint(TC_GREEN, "Funded buildings at {:04d}-{:02d}-{:02d} ({})", ymd.year, ymd.month + 1, ymd.day, t->GetCachedName());
                funded_at_tick = _tick_counter;
                CompanyID old = _current_company;
                _current_company = _local_company;
@@ -972,7 +972,7 @@ static void DoRegularAdvertising(Town *t, bool compute_worst_cargo) {
 
     YearMonthDay ymd;
     ConvertDateToYMD(_date, &ymd);
-    IConsolePrintF(TC_CREAM, "Advertised at %04d-%02d-%02d (%s)", ymd.year, ymd.month + 1, ymd.day, t->GetCachedName());
+	IConsolePrint(TC_CREAM, "Advertised at {:04d}-{:02d}-{:02d} ({})", ymd.year, ymd.month + 1, ymd.day, t->GetCachedName());
 
     t->last_adv_at = _tick_counter;
     CompanyID old = _current_company;

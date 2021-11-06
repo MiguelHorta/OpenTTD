@@ -163,8 +163,6 @@ void MusicDriver_FluidSynth::PlaySong(const MusicSongInfo &song)
 
 void MusicDriver_FluidSynth::StopSong()
 {
-	std::lock_guard<std::mutex> lock{ _midi.synth_mutex };
-
 	if (_midi.player == nullptr) return;
 
 	fluid_player_stop(_midi.player);

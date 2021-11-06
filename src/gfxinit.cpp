@@ -183,7 +183,7 @@ static void LoadSpriteTables()
 		);
 	}
 
-	LoadGrfFile("newgrf/innerhighlight.grf", SPR_INNER_HIGHLIGHT_BASE, i++);
+	LoadGrfFile("newgrf/innerhighlight.grf", SPR_INNER_HIGHLIGHT_BASE, false);
 
 	/* Initialize the unicode to sprite mapping table */
 	InitializeUnicodeGlyphMap();

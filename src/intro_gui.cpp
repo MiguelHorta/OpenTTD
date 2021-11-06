@@ -28,6 +28,7 @@
 #include "language.h"
 #include "rev.h"
 #include "highscore.h"
+#include "3rdparty/md5/md5.h"
 #include "signs_base.h"
 #include "viewport_func.h"
 #include "vehicle_base.h"
@@ -38,8 +39,8 @@
 #include "table/strings.h"
 #include "table/sprites.h"
 
-#include "window_func.h" //deletewindowbyID
-#include "console_func.h" //IConsolePrintF
+#include "window_func.h" //ClosewindowbyID
+#include "console_func.h" //IConsolePrint
 #include "settings_func.h" //saveconfig
 #include "base64.h"
 
@@ -48,18 +49,21 @@
 using namespace std;
 std::string _server_list_text_names;
 
+void ShowSelectGameWindow();
+extern void OSOpenBrowser(const char *url);
+
 /**
  * A viewport command for the main menu background (intro game).
  */
 struct IntroGameViewportCommand {
 	/** Horizontal alignment value. */
-	enum AlignmentH : byte {
+	enum AlignmentH : uint8_t {
 		LEFT,
 		CENTRE,
 		RIGHT,
 	};
 	/** Vertical alignment value. */
-	enum AlignmentV : byte {
+	enum AlignmentV : uint8_t {
 		TOP,
 		MIDDLE,
 		BOTTOM,
@@ -252,14 +256,14 @@ struct SelectGameWindow : public Window {
 
 
   void OnQueryTextFinished(char *str) {
-		if (str == NULL) return;		
+		if (str == NULL) return;
 
     int comm = _settings_client.gui.community; //chosen community
 		switch (query_widget) {
 			case SGQ_CC_USER:
 				if (Utf8StringLength(str) >= NETWORK_NAME_LENGTH) break;
 				if(comm > 0 && comm <= 2){
-					strecpy(_settings_client.network.community_user[comm-1], str, lastof(_settings_client.network.community_user[comm-1]));
+					_settings_client.network.community_user[comm-1] = str;
 				}
 				//strecpy(_settings_client.network.client_name, str, lastof(_settings_client.network.client_name));
 				SaveToConfig();
@@ -290,13 +294,13 @@ struct SelectGameWindow : public Window {
                     {
                         seprintf( hex_output + di * 2, lastof(hex_output), "%02x", digest[di]);
                     }
-					strecpy(_settings_client.network.community_password[comm-1], hex_output, lastof(_settings_client.network.community_password[comm-1]));
+					_settings_client.network.community_password[comm-1] = hex_output;
                 } else {
 				    string s = str;
                     string encoded = base64_encode(reinterpret_cast<const unsigned char*>(s.c_str()), s.length());
                     np = encoded.c_str();
 
-					strecpy(_settings_client.network.community_password[comm-1], np, lastof(_settings_client.network.community_password[comm-1]));
+					_settings_client.network.community_password[comm-1] = np;
                 }
 				SaveToConfig();
 				break;
@@ -359,7 +363,7 @@ struct SelectGameWindow : public Window {
 				DrawStringMultiLine(r.left, r.right, r.top,  r.bottom, STR_INTRO_TRANSLATION, TC_FROMSTRING, SA_CENTER);
 				break;
 
-			case WID_SGI_SERVERS:				
+			case WID_SGI_SERVERS:
 				//DrawString(r.left, r.right, r.top + 40, STR_CC_SERVER_FREELANCER, TC_FROMSTRING, SA_CENTER);
 				DrawStringMultiLine(r.left, r.right, r.top,  r.bottom, STR_CC_SERVER_FREELANCER, TC_FROMSTRING, SA_CENTER);
 				break;
@@ -375,7 +379,7 @@ struct SelectGameWindow : public Window {
 					std::string sname = _server_list_text_names.substr(posname + 8, _server_list_text_names.find(";", posname + 8) - posname - 8);
 					strecpy(sn, sname.c_str(), lastof(sn));
 					_cc_name = sn;
-					
+
 					SetDParamStr(0, _cc_name);
 					DrawString(r.left, r.right, r.top + 3, STR_NETWORK_DIRECT_JOIN_GAME, TC_FROMSTRING, SA_CENTER);
 				}
@@ -479,22 +483,22 @@ struct SelectGameWindow : public Window {
 			//community stuff
 			case WID_SGI_CC_SELECT_NICE:
 				_settings_client.gui.community = _settings_client.gui.community != 1 ? 1 : 0;
-				IConsolePrintF(CC_DEFAULT, "icomm: '%i'", _settings_client.gui.community);
+				IConsolePrint(CC_DEFAULT, "icomm: '{}'", _settings_client.gui.community);
 				GetCommunityServerListText();
-				DeleteWindowByClass(WC_SELECT_GAME);
+				CloseWindowByClass(WC_SELECT_GAME);
 				ShowSelectGameWindow();
 				break;
 			case WID_SGI_CC_SELECT_BTPRO:
 				_settings_client.gui.community = _settings_client.gui.community != 2 ? 2 : 0;
-				IConsolePrintF(CC_DEFAULT, "icomm: '%i'", _settings_client.gui.community);
+				IConsolePrint(CC_DEFAULT, "icomm: '{}'", _settings_client.gui.community);
 				GetCommunityServerListText();
-				DeleteWindowByClass(WC_SELECT_GAME);
+				CloseWindowByClass(WC_SELECT_GAME);
 				ShowSelectGameWindow();
 				break;
 			case WID_SGI_WEBSITE:
 				if(_settings_client.gui.community == 1) OSOpenBrowser("http://www.n-ice.org");
 				else if(_settings_client.gui.community == 2) OSOpenBrowser("https://openttd.btpro.nl");
-				break;	
+				break;
 			case WID_SGI_SERVERS_FORUM:
 				if(_settings_client.gui.community == 1) OSOpenBrowser("http://www.n-ice.org/openttd/forum/index.php");
 				else if(_settings_client.gui.community == 2) OSOpenBrowser("https://openttd.btpro.nl/index.php/forum/recent");
@@ -533,9 +537,9 @@ struct SelectGameWindow : public Window {
 				if(widget >= WID_SGI_CC1){
 					if (GetCommunityServer(widget - WID_SGI_CC1 + 1)) {
 						if (_ctrl_pressed) {
-							NetworkClientConnectGame(_cc_address, _cc_porti, COMPANY_NEW_COMPANY);
+							NetworkClientConnectGame(fmt::format("{}:{}", _cc_address, _cc_porti), COMPANY_NEW_COMPANY);
 						} else {
-							NetworkClientConnectGame(_cc_address, _cc_porti, COMPANY_SPECTATOR);
+							NetworkClientConnectGame(fmt::format("{}:{}", _cc_address, _cc_porti), COMPANY_SPECTATOR);
 						}
                         delete _cc_address;
 					}
@@ -552,11 +556,11 @@ NWidgetBase *MakeServerButtons(int *biggest_index)
 	NWidgetVertical *ver = new NWidgetVertical;
     _server_list_text_names = _server_list_text;
 	if(_settings_client.gui.community == 0 || _server_list_text.empty()){
-		NWidgetBackground *leaf = new NWidgetBackground(WWT_PANEL, COLOUR_BROWN, WID_SGI_SERVERS, NULL);		
+		NWidgetBackground *leaf = new NWidgetBackground(WWT_PANEL, COLOUR_BROWN, WID_SGI_SERVERS, NULL);
 		ver->Add(leaf);
 		return ver;
 	}
-	
+
 	/* check for disabled server from serverlist file */
 	int active = 0, aactive[50], s_max = 0;
 	if (_settings_client.gui.community == 1) s_max = 50; //for n-ice
@@ -565,7 +569,7 @@ NWidgetBase *MakeServerButtons(int *biggest_index)
         aactive[i] = GetCommunityServer(i + 1, true) ? (i + 1) : 0; //server disabled?
         active++;
     }
-    	
+
 	NWidgetHorizontal *hor = new NWidgetHorizontal;
 	int i1 = 0, i2 = 0;
 	for (int i = 0; i < s_max; i++) {
@@ -592,7 +596,7 @@ NWidgetBase *MakeServerButtons(int *biggest_index)
 		hor->Add(leaf);
 		i1++;
 	}
-	
+
 	/* arrange buttons @ last line */
 	if (i2==0) i2=380;
 	if (i2==1) i2=287;
@@ -601,7 +605,7 @@ NWidgetBase *MakeServerButtons(int *biggest_index)
 	if (i2==4) i2=8;
 	NWidgetSpacer *spce = new NWidgetSpacer(i2, 0);
 	spce->SetFill(1, 0);
-	hor->Add(spce);			
+	hor->Add(spce);
 	ver->Add(hor);
 	*biggest_index = WID_SGI_CC1 - 1 + active;
 	return ver;

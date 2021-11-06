@@ -43,7 +43,7 @@ class TokenLoginGui : public Window
 
 	virtual void SetStringParameters(int widget) const
 	{
-		if(widget == NIC_TOKEN_USER) SetDParamStr(0, (char*)_settings_client.network.community_user[_settings_client.gui.community-1]);
+		if(widget == NIC_TOKEN_USER) SetDParamStr(0, _settings_client.network.community_user[_settings_client.gui.community-1]);
 		else if(widget == NIC_TOKEN_COMMUNITY) SetDParam(0, (STR_CC_SEPARATOR_DEFAULT + (uint16)_settings_client.gui.community));
 	}
 
@@ -60,23 +60,23 @@ class TokenLoginGui : public Window
           // do nothing
         }
 				break;
-			case NIC_TOKEN_WEBSITE:	
+			case NIC_TOKEN_WEBSITE:
           if(_settings_client.gui.community == 1) OpenBrowser("http://www.n-ice.org/openttd");
           else if(_settings_client.gui.community == 2) OpenBrowser("https://openttd.btpro.nl");
 				break;
-			case NIC_TOKEN_WIKI:	
+			case NIC_TOKEN_WIKI:
           if(_settings_client.gui.community == 1) OpenBrowser("http://www.n-ice.org/openttd");
           else if(_settings_client.gui.community == 2) OpenBrowser("https://openttd.btpro.nl/contact-us/vip-membership");
 				break;
-			case NIC_OTHER_WIKI_RULES:				
+			case NIC_OTHER_WIKI_RULES:
 				if(_settings_client.gui.community == 1) OpenBrowser("https://wiki.x-base.info/OpenTTD/Rules");
 				else if(_settings_client.gui.community == 2) OpenBrowser("https://openttd.btpro.nl/wiki/index.php/Server_Rules");
 				break;
-			case NIC_OTHER_IRC_CHAT:				
+			case NIC_OTHER_IRC_CHAT:
 				if(_settings_client.gui.community == 1) OpenBrowser("https://chat.mibbit.com/?url=irc%3A%2F%2Firc.boxor.net:6668%2FOpenTTD.Chat");
 				else if(_settings_client.gui.community == 2) OpenBrowser("https://chat.mibbit.com/?url=irc%3A%2F%2Firc.boxor.net:6668%2Fbtpro-chat");
 				break;
-			case NIC_OTHER_IRC_SERVERS:				
+			case NIC_OTHER_IRC_SERVERS:
 				if(_settings_client.gui.community == 1) OpenBrowser("https://chat.mibbit.com/?url=irc%3A%2F%2Firc.boxor.net:6668%2FOpenTTD");
 				else if(_settings_client.gui.community == 2) OpenBrowser("https://chat.mibbit.com/?url=irc%3A%2F%2Firc.boxor.net:6668%2Fbtpro-openttd");
 				break;
@@ -125,6 +125,6 @@ static WindowDesc _token_login_desc(
 );
 
 void ShowTokenLogin()
-{	
+{
 	AllocateWindowDescFront<TokenLoginGui>(&_token_login_desc, 0);
 }

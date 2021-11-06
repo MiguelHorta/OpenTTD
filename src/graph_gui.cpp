@@ -107,14 +107,14 @@ static NWidgetBase *MakeCargoButtons(int *biggest_index)
 {
 	NWidgetVertical *ver = new NWidgetVertical;
 
-	for (int i = 0; i < _sorted_standard_cargo_specs_size; i++) {
+	for (int i = 0; i < _sorted_standard_cargo_specs.size(); i++) {
 		NWidgetBackground *leaf = new NWidgetBackground(WWT_PANEL, COLOUR_ORANGE, WID_CPR_MATRIX + i, NULL);
 		leaf->tool_tip = STR_GRAPH_CARGO_PAYMENT_TOGGLE_CARGO;
 		leaf->SetFill(1, 0);
 		leaf->SetLowered(true);
 		ver->Add(leaf);
 	}
-	*biggest_index = WID_CPR_MATRIX + _sorted_standard_cargo_specs_size - 1;
+	*biggest_index = WID_CPR_MATRIX + _sorted_standard_cargo_specs.size() - 1;
 	return ver;
 }
 
@@ -564,7 +564,7 @@ public:
 
 		int i = 0;
 		const CargoSpec *cs;
-		FOR_ALL_SORTED_STANDARD_CARGOSPECS(cs) {
+		for (const CargoSpec *cs : _sorted_standard_cargo_specs) {
 			if (HasBit(_legend_excluded_cargo, cs->Index())) SetBit(this->excluded_data, i);
 			i++;
 		}
@@ -572,7 +572,7 @@ public:
 
 	void UpdateLoweredWidgets()
 	{
-		for (int i = 0; i < _sorted_standard_cargo_specs_size; i++) {
+		for (int i = 0; i < _sorted_standard_cargo_specs.size(); i++) {
 			this->SetWidgetLoweredState(WID_CPR_MATRIX + i, !HasBit(this->excluded_data, i));
 		}
 	}
@@ -717,12 +717,12 @@ struct IncomeGraphWindow : BaseGraphWindow {
 
 	OverflowSafeInt64 GetGraphData(const Company *c, int j) override
 	{
-		if(_legend_excluded_cargo == 0){ 
+		if(_legend_excluded_cargo == 0){
 		return c->old_economy[j].income;
 	}
 		uint total_income = 0;
 		const CargoSpec *cs;
-		FOR_ALL_SORTED_STANDARD_CARGOSPECS(cs) {
+		for (const CargoSpec *cs : _sorted_standard_cargo_specs) {
 			if (!HasBit(_legend_excluded_cargo, cs->Index())){
 				total_income += c->old_economy[j].cargo_income[cs->Index()];
 			}
@@ -770,7 +770,7 @@ struct IncomeGraphWindow : BaseGraphWindow {
 		GfxFillRect(rect_x + 1, y + 1 + clk_dif, rect_x + 7, y + 4 + clk_dif, cs->legend_colour);
 		SetDParam(0, cs->name);
 		DrawString(rtl ? r.left : x + 14 + clk_dif, (rtl ? r.right - 14 + clk_dif : r.right), y + clk_dif, STR_GRAPH_CARGO_PAYMENT_CARGO);
-	}	
+	}
 };
 
 static const NWidgetPart _nested_income_graph_widgets[] = {
@@ -826,12 +826,12 @@ struct DeliveredCargoGraphWindow : BaseGraphWindow {
 
 	OverflowSafeInt64 GetGraphData(const Company *c, int j) override
 	{
-		if(_legend_excluded_cargo == 0){ 
+		if(_legend_excluded_cargo == 0){
 		return c->old_economy[j].delivered_cargo.GetSum<OverflowSafeInt64>();
 	}
 		uint total_delivered = 0;
 		const CargoSpec *cs;
-		FOR_ALL_SORTED_STANDARD_CARGOSPECS(cs) {
+		for (const CargoSpec *cs : _sorted_standard_cargo_specs) {
 			if (!HasBit(_legend_excluded_cargo, cs->Index())){
 				total_delivered += c->old_economy[j].delivered_cargo[cs->Index()];
 			}

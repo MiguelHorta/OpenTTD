@@ -196,14 +196,14 @@ static RoadBits FindRoadsToConnect(TileIndex tile) {
  	}
  	return bits;
  }
- 
+
  static DiagDirection RoadBitsToDiagDir(RoadBits bits) {
  	if (bits < ROAD_SE) {
  		return bits == ROAD_NW ? DIAGDIR_NW : DIAGDIR_SW;
  	}
  	return bits == ROAD_SE ? DIAGDIR_SE : DIAGDIR_NE;
  }
- 
+
  static DiagDirection TileFractCoordsToDiagDir() {
  	bool diag = (_tile_fract_coords.x + _tile_fract_coords.y) < 16;
  	if (_tile_fract_coords.x < _tile_fract_coords.y) {
@@ -237,17 +237,17 @@ static RoadBits FindRoadsToConnect(TileIndex tile) {
  	}
  	NOT_REACHED();
  }
- 
+
  bool CheckDriveThroughRoadStopDirection(TileArea area, RoadBits r) {
- 	TILE_AREA_LOOP(tile, area) {
+	for (TileIndex tile : area) {
  		if (GetTileType(tile) != MP_ROAD) continue;
  		if (GetRoadTileType(tile) != ROAD_TILE_NORMAL) continue;
  		if (GetAllRoadBits(tile) & ~r) return false;
  	}
  	return true;
  }
- 
- 
+
+
  /*
   * Automaticaly selects direction to use for road stop.
   * @param area road stop area
@@ -255,18 +255,18 @@ static RoadBits FindRoadsToConnect(TileIndex tile) {
   */
  DiagDirection AutodetectDriveThroughRoadStopDirection(TileArea area) {
  	bool se_suits, ne_suits;
- 
+
  	// Check which direction is available
  	// If both are not use SE, building will fail anyway
  	se_suits = CheckDriveThroughRoadStopDirection(area, ROAD_Y);
  	ne_suits = CheckDriveThroughRoadStopDirection(area, ROAD_X);
  	if (!ne_suits) return DIAGDIR_SE;
  	if (!se_suits) return DIAGDIR_NE;
- 
+
  	// Build station along the longer direction
  	if (area.w > area.h) return DIAGDIR_NE;
  	if (area.w < area.h) return DIAGDIR_SE;
- 
+
  	return AutodetectRoadObjectDirection(area.tile);
  }
 

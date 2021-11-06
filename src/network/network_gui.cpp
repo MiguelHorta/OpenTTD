@@ -1907,28 +1907,6 @@ public:
 				StringID text = STR_NULL;
 				QueryCallbackProc *callback = nullptr;
 
-static void ClientList_Get_Token(const NetworkClientInfo *ci)
-{	//if community server, get token
-	 if (_settings_client.gui.community != 0) CommunityLoginManagerSend();
-}
-
-static void ClientListInviteYesCallback(Window *w, bool confirmed)
-{
-	if (confirmed) {
-		const NetworkClientInfo *ci = NetworkClientInfo::GetByClientID(invitedid);
-		char msg[128];
-		seprintf(msg, lastof(msg), "!invite %s", ci->client_name);
-		NetworkClientSendChat(NETWORK_ACTION_CHAT, DESTTYPE_BROADCAST, 0 , msg);
-	}
-}
-
-static void ClientList_Invite(const NetworkClientInfo *ci)
-{
-	invitedid = ci->client_id;
-	SetDParamStr(0, ci->client_name);
-	ShowQuery(STR_NETWORK_CLIENTLIST_INVITE_CAPTION, STR_NETWORK_CLIENTLIST_INVITE_QUESTION, NULL, ClientListInviteYesCallback);
-}
-
 				switch (index) {
 					case DD_CLIENT_ADMIN_KICK:
 						_admin_client_id = this->dd_client_id;
@@ -2135,7 +2113,7 @@ static void ClientList_Invite(const NetworkClientInfo *ci)
 					GfxFillRect(r.left + 2, r.top + offset, r.right - 1, r.top + offset + this->line_height - 2, GREY_SCALE(9));
 				}
 
-				NetworkClientInfo *own_ci = NetworkClientInfo::GetByClientID(_network_own_client_id);
+					NetworkClientInfo *own_ci = NetworkClientInfo::GetByClientID(_network_own_client_id);
 				CompanyID client_playas = own_ci == nullptr ? COMPANY_SPECTATOR : own_ci->client_playas;
 
 				if (client_playas == COMPANY_SPECTATOR && !NetworkMaxCompaniesReached()) {
@@ -2177,6 +2155,29 @@ static void ClientList_Invite(const NetworkClientInfo *ci)
 		}
 	}
 };
+
+static void ClientList_Get_Token(const NetworkClientInfo *ci)
+{	//if community server, get token
+	 if (_settings_client.gui.community != 0) CommunityLoginManagerSend();
+}
+
+static void ClientListInviteYesCallback(Window *w, bool confirmed)
+{
+	if (confirmed) {
+		const NetworkClientInfo *ci = NetworkClientInfo::GetByClientID(invitedid);
+		char msg[128];
+		seprintf(msg, lastof(msg), "!invite %s", ci->client_name);
+		NetworkClientSendChat(NETWORK_ACTION_CHAT, DESTTYPE_BROADCAST, 0 , msg);
+	}
+}
+
+static void ClientList_Invite(const NetworkClientInfo *ci)
+{
+	invitedid = ci->client_id;
+	SetDParamStr(0, ci->client_name);
+	ShowQuery(STR_NETWORK_CLIENTLIST_INVITE_CAPTION, STR_NETWORK_CLIENTLIST_INVITE_QUESTION, NULL, ClientListInviteYesCallback);
+}
+
 
 void ShowClientList()
 {

@@ -32,6 +32,11 @@
 
 #include "table/strings.h"
 
+#include "house.h"
+#include "town_map.h"
+#include "station_base.h"
+#include "viewport_func.h"
+#include "industry.h"
 #include <sstream>
 #include <iomanip>
 
@@ -346,8 +351,7 @@ public:
 		/* House pop */
 		if (td.population != 0) {
 			SetDParam(0, td.population);
-			GetString(this->landinfo_data[line_nr], STR_LAND_AREA_INFORMATION_POP, lastof(this->landinfo_data[line_nr]));
-			line_nr++;
+			this->landinfo_data.push_back(GetString(STR_LAND_AREA_INFORMATION_POP));
 		}
 
 
@@ -423,15 +427,15 @@ public:
 	{
 		/* Always close tooltips when the cursor is not in our window. */
 		if (!_cursor.in_window) {
-			delete this;
+			this->Close();
 			return;
 		}
 
 		/* We can show tooltips while dragging tools. These are shown as long as
 		 * we are dragging the tool. Normal tooltips work with hover or rmb. */
 		switch (this->close_cond) {
-			case TCC_RIGHT_CLICK: if (!_right_button_down) delete this; break;
-			case TCC_HOVER: if (!_mouse_hovering) delete this; break;
+			case TCC_RIGHT_CLICK: if (!_right_button_down) this->Close(); break;
+			case TCC_HOVER: if (!_mouse_hovering) this->Close(); break;
 			case TCC_NONE: break;
 			default: break;
 		}
@@ -1491,8 +1495,7 @@ struct TooltipsExtraWindow : public Window
                                const Station *st = Station::GetIfValid((StationID)this->objIndex);
                                if(st == NULL) break;
 
-                               for (int i = 0; i < _sorted_standard_cargo_specs_size; i++) {
-                                       const CargoSpec *cs = _sorted_cargo_specs[i];
+								for (const CargoSpec *cs : _sorted_standard_cargo_specs) {
                                        if(cs == NULL) continue;
                                        int cargoid = cs->Index();
                                        if (HasBit(st->goods[cargoid].status, GoodsEntry::GES_RATING)) {
@@ -1575,8 +1578,7 @@ struct TooltipsExtraWindow : public Window
                                DrawString(left, r.right - WD_FRAMERECT_RIGHT, y, STR_TTE_STATION_NAME, TC_BLACK, SA_CENTER);
                                y += FONT_HEIGHT_NORMAL + 2;
 
-                               for (int i = 0; i < _sorted_standard_cargo_specs_size; i++) {
-                                       const CargoSpec *cs = _sorted_cargo_specs[i];
+								for (const CargoSpec *cs : _sorted_standard_cargo_specs) {
                                        if(cs == NULL) continue;
                                        int cargoid = cs->Index();
                                        if (HasBit(st->goods[cargoid].status, GoodsEntry::GES_RATING)) {
@@ -1599,13 +1601,13 @@ struct TooltipsExtraWindow : public Window
        void OnMouseLoop() override
        {
                if (!_cursor.in_window) {
-                       delete this;
+                       this->Close();
                        return;
                }
 
                switch (this->close_cond) {
-                       case TCC_RIGHT_CLICK: if (!_right_button_down) delete this; break;
-                       case TCC_HOVER: if (!_mouse_hovering) delete this; break;
+                       case TCC_RIGHT_CLICK: if (!_right_button_down) this->Close(); break;
+                       case TCC_HOVER: if (!_mouse_hovering) this->Close(); break;
 					   case TCC_NONE: break;
 					   default: break;
                }
@@ -1626,6 +1628,6 @@ void GuiShowTooltipsExtra(Window *parent, uint param, TooltipCloseCondition clos
 			(!_right_button_down && _settings_client.gui.hover_delay_ms == 0))
 		return;
 
-	DeleteWindowById(WC_TOOLTIPS_EXTRA, 0);
+	CloseWindowById(WC_TOOLTIPS_EXTRA, 0);
 	new TooltipsExtraWindow(parent, param, close_tooltip);
 }

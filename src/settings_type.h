@@ -312,8 +312,8 @@ struct NetworkSettings {
 	std::string last_joined;                              ///< Last joined server
 	bool        no_http_content_downloads;                ///< do not do content downloads over HTTP
 	UseRelayService use_relay_service;                        ///< Use relay service?
-	char   community_user[2][NETWORK_NAME_LENGTH];           ///< webpage user to retrieve Token
-	char   community_password[2][NETWORK_PASSWORD_LENGTH];///< webpage password to retrieve Token
+	std::string community_user[2];           ///< webpage user to retrieve Token
+	std::string community_password[2];///< webpage password to retrieve Token
 };
 
 /** Settings related to the creation of games. */
